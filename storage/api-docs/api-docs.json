@@ -1,0 +1,268 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Event Tracking API",
+        "description": "API for collecting and retrieving device events per tenant.\n    Supports multi-tenant architecture via subdomains.\n    Events include location, telemetry, and device activity data.\n    Designed for frontend dashboards and terminal-based clients.",
+        "contact": {
+            "name": "Karen Baghdasaryan",
+            "email": "karenbaghdasaryan598@gmail.com"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "https://api.rhe.st",
+            "description": "Event Tracking API Server"
+        }
+    ],
+    "paths": {
+        "/api/events": {
+            "get": {
+                "tags": [
+                    "Events"
+                ],
+                "summary": "List events",
+                "operationId": "e0254ad1816c6f7c6a0604b7a230af06",
+                "parameters": [
+                    {
+                        "name": "perPage",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    },
+                    {
+                        "name": "filters[device_uid]",
+                        "in": "query",
+                        "description": "Filter by device UID",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "DEV-002"
+                        }
+                    },
+                    {
+                        "name": "filters[type]",
+                        "in": "query",
+                        "description": "Filter by event type",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "location"
+                        }
+                    },
+                    {
+                        "name": "filters[tenant_key]",
+                        "in": "query",
+                        "description": "Filter by tenant slug",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "rhest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Event list",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/EventResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Events"
+                ],
+                "summary": "Create event",
+                "operationId": "076af6f1d2f50c1fbf332f58d8328d92",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateEventRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Event created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EventResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "409": {
+                        "description": "Duplicate event"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CreateEventRequest": {
+                "required": [
+                    "deviceUid",
+                    "uid",
+                    "type",
+                    "occurredAt",
+                    "payload"
+                ],
+                "properties": {
+                    "tenantKey": {
+                        "description": "Tenant slug (optional)",
+                        "type": "string",
+                        "example": "rhest"
+                    },
+                    "deviceUid": {
+                        "description": "Device unique identifier",
+                        "type": "string",
+                        "example": "device-123"
+                    },
+                    "uid": {
+                        "description": "Event unique identifier",
+                        "type": "string",
+                        "example": "evt-uuid"
+                    },
+                    "type": {
+                        "description": "Event type",
+                        "type": "string",
+                        "example": "location"
+                    },
+                    "occurredAt": {
+                        "description": "Timestamp when the event occurred",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-01T10:00:00Z"
+                    },
+                    "payload": {
+                        "required": [
+                            "lat",
+                            "lng",
+                            "accuracy"
+                        ],
+                        "properties": {
+                            "lat": {
+                                "description": "Latitude",
+                                "type": "number",
+                                "example": 40.1772
+                            },
+                            "lng": {
+                                "description": "Longitude",
+                                "type": "number",
+                                "example": 44.5035
+                            },
+                            "accuracy": {
+                                "description": "Location accuracy in meters",
+                                "type": "number",
+                                "example": 12.5
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "ListEventRequest": {
+                "properties": {
+                    "perPage": {
+                        "description": "Number of items per page",
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "filters": {
+                        "properties": {
+                            "device_uid": {
+                                "description": "Filter by device UID",
+                                "type": "string",
+                                "example": "DEV-002"
+                            },
+                            "type": {
+                                "description": "Filter by event type",
+                                "type": "string",
+                                "example": "location"
+                            },
+                            "tenant_key": {
+                                "description": "Filter by tenant slug",
+                                "type": "string",
+                                "example": "rhest"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "EventResource": {
+                "properties": {
+                    "deviceUid": {
+                        "description": "Device unique identifier",
+                        "type": "string",
+                        "example": "DEV-002"
+                    },
+                    "uid": {
+                        "description": "Event unique identifier",
+                        "type": "string",
+                        "example": "evt_000002"
+                    },
+                    "type": {
+                        "description": "Event type",
+                        "type": "string",
+                        "example": "location"
+                    },
+                    "occurredAt": {
+                        "description": "Timestamp in human readable format",
+                        "type": "string",
+                        "example": "2 minutes ago"
+                    },
+                    "payload": {
+                        "description": "Event payload, typically includes location or telemetry data",
+                        "type": "object",
+                        "example": {
+                            "lat": 48.1486,
+                            "lng": 17.1077,
+                            "accuracy": 12
+                        }
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Events",
+            "description": "Device event operations"
+        }
+    ]
+}
